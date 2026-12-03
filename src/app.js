@@ -17,8 +17,9 @@
   let secondaryAction = null;
   let soundEnabled = false;
   let audio = null;
-  let saving = false;
-  let rankingBusy = false;
+  let saving = null;
+  let rankingBusy = null;
+  let screenVersion = 0;
   try { soundEnabled = localStorage.getItem('make-ten-sound') === 'on'; } catch {}
 
   const cells = Array.from({ length: 25 }, (_, index) => {
@@ -91,8 +92,10 @@
     frame = requestAnimationFrame(tick);
   }
   function startGame() {
+    screenVersion++;
     cancelAnimationFrame(frame);
     modal.close();
+    $('board-start-panel').hidden = true;
     game = new Game(newSeed());
     runId = newId(); elapsedMs = 0;
     $('timer').textContent = formatTime(0);
@@ -101,6 +104,25 @@
     startedAt = performance.now();
     tick();
     cells[0].focus({ preventScroll: true });
+  }
+  function showHome({ focus = true } = {}) {
+    screenVersion++;
+    cancelAnimationFrame(frame);
+    modal.close();
+    game = new Game(newSeed());
+    game.status = 'ready';
+    startedAt = 0; elapsedMs = 0; runId = '';
+    $('timer').textContent = formatTime(0);
+    $('game-status').textContent = '시작 버튼을 누르면 시간이 흐릅니다.';
+    cells.forEach(cell => cell.classList.remove('replaced'));
+    $('score').classList.remove('flash-score');
+    renderBoard();
+    $('board-start-panel').hidden = false;
+    void loadRecords().catch(() => {});
+    if (focus) $('board-start').focus({ preventScroll: true });
+  }
+  function showStartDialog() {
+    showModal({ kicker: 'READY TO MAKE TEN?', title: '10을 만들어볼까요?', description: '여러 숫자를 골라 합계를 정확히 10으로 만드세요.\n10번 성공하면 게임이 끝납니다.', primary: '게임 시작', action: startGame, footnote: '1부터 9까지 · 5 × 5 숫자판 · 목표 100점' });
   }
   function select(index) {
     if (modal.open || game?.status !== 'playing') return;
@@ -136,7 +158,7 @@
       showModal({ icon: '!', fail: true, kicker: '조금 아깝네요!', title: 'Fail', description: `선택한 숫자의 합계가 ${result.sum}입니다.\n10을 넘으면 게임이 끝납니다.`, primary: 'Again?', action: startGame });
     }
   }
-  function showModal({ icon = '10', fail = false, kicker = '', title, description = '', primary = '', action = null, secondary = '', onSecondary = null, result = false, footnote = '' }) {
+  function showModal({ icon = '10', fail = false, kicker = '', title, description = '', primary = '', action = null, secondary = '메인 화면', onSecondary = showHome, result = false, footnote = '' }) {
     $('modal-icon').textContent = icon;
     $('modal-icon').classList.toggle('fail', fail);
     $('modal-kicker').textContent = kicker;
@@ -145,12 +167,15 @@
     $('result').hidden = !result;
     $('result-time').textContent = formatTime(elapsedMs);
     $('name-form').hidden = true;
+    $('save-record').disabled = false;
+    $('player-name').disabled = false;
     $('modal-message').textContent = '';
     $('primary').textContent = primary;
     $('primary').hidden = !primary;
     $('primary').disabled = false;
     $('secondary').textContent = secondary;
     $('secondary').hidden = !secondary;
+    $('secondary').disabled = false;
     $('modal-footnote').textContent = footnote;
     $('modal-footnote').hidden = !footnote;
     modalAction = action; secondaryAction = onSecondary;
@@ -201,11 +226,14 @@
     }
   }
   async function finishGame() {
-    if (rankingBusy) return;
-    rankingBusy = true;
+    const finishedRun = runId;
+    const version = screenVersion;
+    if (rankingBusy === finishedRun) return;
+    rankingBusy = finishedRun;
     showModal({ icon: '✓', kicker: '목표 달성!', title: '100점, 성공!', description: '명예의 전당 기록을 확인하고 있어요.', result: true });
     try {
       await loadRecords();
+      if (screenVersion !== version) return;
       if (qualifies(records, elapsedMs)) {
         const rank = records.filter(r => r.elapsedMs <= elapsedMs).length + 1;
         $('modal-kicker').textContent = 'NEW BEST TIME';
@@ -222,40 +250,44 @@
         $('primary').focus({ preventScroll: true });
       }
     } catch {
+      if (screenVersion !== version) return;
       $('modal-description').textContent = '순위를 불러오지 못했습니다.\n기록을 확인하려면 다시 시도해주세요.';
       $('primary').textContent = '기록 다시 확인'; $('primary').hidden = false;
       modalAction = () => void finishGame();
-      $('secondary').textContent = '기록 없이 다시 하기'; $('secondary').hidden = false;
-      secondaryAction = startGame;
-    } finally { rankingBusy = false; }
+    } finally { if (rankingBusy === finishedRun) rankingBusy = null; }
   }
   async function saveRecord(event) {
     event.preventDefault();
-    if (saving || game?.status !== 'won') return;
+    if (saving === runId || game?.status !== 'won') return;
+    const version = screenVersion;
+    const finishedRun = runId;
+    const finishedGame = game;
+    const finishedTime = elapsedMs;
     const name = $('player-name').value.normalize('NFKC').trim().replace(/\s+/g, ' ');
     if (!name || [...name].length > 16 || /[\p{Cc}\p{Cf}]/u.test(name)) {
       $('modal-message').textContent = '이름을 1~16자로 입력해주세요.';
       $('player-name').focus(); return;
     }
-    saving = true; $('save-record').disabled = true; $('player-name').disabled = true;
+    saving = finishedRun; $('save-record').disabled = true; $('player-name').disabled = true;
     $('modal-message').textContent = '기록을 저장하고 있어요…';
     try {
-      const record = { id: runId, name, elapsedMs, createdAt: Date.now() };
+      const record = { id: finishedRun, name, elapsedMs: finishedTime, createdAt: Date.now() };
       let ranked;
       if (localMode) {
         await loadRecords();
-        ranked = records.some(r => r.id === runId) || qualifies(records, elapsedMs);
-        if (ranked && !records.some(r => r.id === runId)) {
+        ranked = records.some(r => r.id === finishedRun) || qualifies(records, finishedTime);
+        if (ranked && !records.some(r => r.id === finishedRun)) {
           records = sortRecords([...records, record]);
           localStorage.setItem(storageKey, JSON.stringify(records));
         }
       } else {
-        const data = await fetchJSON({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: runId, name, elapsedMs, seed: game.seed, moves: game.moves }) });
+        const data = await fetchJSON({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: finishedRun, name, elapsedMs: finishedTime, seed: finishedGame.seed, moves: finishedGame.moves }) });
         records = sortRecords(data.records.filter(validRecord)); ranked = data.ranked;
       }
-      lastSavedId = ranked ? runId : '';
+      lastSavedId = ranked ? finishedRun : '';
       renderRecords();
       try { localStorage.setItem('make-ten-player', name); } catch {}
+      if (screenVersion !== version) return;
       $('name-form').hidden = true;
       $('modal-title').textContent = ranked ? '기록 등록 완료!' : '도전 완료!';
       $('modal-description').textContent = ranked ? `${name}님의 기록이 저장되었습니다.` : '새로운 기록이 등록되어 TOP 10 순위가 바뀌었어요.\n다시 도전해볼까요?';
@@ -264,8 +296,12 @@
       modalAction = startGame;
       $('primary').focus({ preventScroll: true });
     } catch (error) {
+      if (screenVersion !== version) return;
       $('modal-message').textContent = error.message || '기록을 저장하지 못했습니다. 다시 시도해주세요.';
-    } finally { saving = false; $('save-record').disabled = false; $('player-name').disabled = false; }
+    } finally {
+      if (saving === finishedRun) saving = null;
+      if (screenVersion === version) { $('save-record').disabled = false; $('player-name').disabled = false; }
+    }
   }
   function celebrate() {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -278,6 +314,8 @@
     }
   }
   $('primary').addEventListener('click', () => modalAction?.());
+  $('board-start').addEventListener('click', showStartDialog);
+  $('home-link').addEventListener('click', event => { event.preventDefault(); showHome(); });
   $('secondary').addEventListener('click', () => secondaryAction?.());
   $('name-form').addEventListener('submit', saveRecord);
   $('refresh').addEventListener('click', () => void loadRecords().catch(() => {}));
@@ -295,7 +333,5 @@
     if (localMode && event.key === storageKey) void loadRecords().catch(() => {});
   });
   updateSoundButton(); renderRecords();
-  game = new Game(newSeed()); game.status = 'ready'; renderBoard();
-  void loadRecords().catch(() => {});
-  showModal({ kicker: 'READY TO MAKE TEN?', title: '10을 만들어볼까요?', description: '여러 숫자를 골라 합계를 정확히 10으로 만드세요.\n10번 성공하면 게임이 끝납니다.', primary: '게임 시작', action: startGame, footnote: '1부터 9까지 · 5 × 5 숫자판 · 목표 100점' });
+  showHome({ focus: false });
 })();

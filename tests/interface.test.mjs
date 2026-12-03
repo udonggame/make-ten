@@ -57,33 +57,40 @@ function findTen(board) {
   }
   throw new Error('No ten available');
 }
-async function win(f) {
+async function start(f) {
+  await f.element('board-start').emit('click');
   await f.element('primary').emit('click');
+}
+async function win(f) {
+  await start(f);
   for (let round = 0; round < 10; round++) {
     const numbers = f.element('board').children.map(cell => Number(cell.textContent));
     for (const index of findTen(numbers)) await f.click(index);
   }
   await flush();
 }
-test('start screen opens, renders exactly 25 cells and waits to start timing', async () => {
+test('main screen shows the board, leaderboard and start button without a modal', async () => {
   const f = await fixture();
-  assert.equal(f.element('modal').open, true);
-  assert.equal(f.element('board').children.length, 25);
-  assert.ok(f.element('board').children.every(cell => cell.disabled));
-  await f.element('primary').emit('click');
   assert.equal(f.element('modal').open, false);
+  assert.equal(f.element('board-start-panel').hidden, false);
+  assert.equal(f.element('board').children.length, 25);
+  assert.equal(f.element('records').children.length, 10);
+  assert.ok(f.element('board').children.every(cell => cell.disabled));
+  await start(f);
+  assert.equal(f.element('modal').open, false);
+  assert.equal(f.element('board-start-panel').hidden, true);
   assert.ok(f.element('board').children.every(cell => !cell.disabled));
   assert.equal(f.element('timer').textContent, '00:00.000');
 });
 test('selected cell changes color and cannot be counted twice', async () => {
-  const f = await fixture(); await f.element('primary').emit('click');
+  const f = await fixture(); await start(f);
   const value = f.element('board').children[0].textContent;
   await f.click(0); await f.click(0);
   assert.ok(f.element('board').children[0].classes.has('selected'));
   assert.equal(Number(f.element('sum').textContent), Number(value));
 });
 test('failure opens Fail/Again and restarting clears score and selection', async () => {
-  const f = await fixture(); await f.element('primary').emit('click');
+  const f = await fixture(); await start(f);
   const high = f.element('board').children.map((cell, i) => Number(cell.textContent) > 5 ? i : -1).filter(i => i >= 0);
   await f.click(high[0]); await f.click(high[1]);
   assert.equal(f.element('modal-title').textContent, 'Fail');
@@ -125,4 +132,67 @@ test('hosted play saves through the function and a second visitor sees the recor
   const second = await fixture({ hosted: true, handler });
   assert.equal(second.element('records').children[0].children[1].textContent, 'MakeTen');
   assert.equal(second.element('storage-status').textContent, '전체 방문자의 기록이 저장됩니다.');
+});
+test('start dialog has a home button and returning home never starts the timer', async () => {
+  const f = await fixture();
+  await f.element('board-start').emit('click');
+  assert.equal(f.element('modal').open, true);
+  assert.equal(f.element('secondary').textContent, '메인 화면');
+  assert.equal(f.element('secondary').hidden, false);
+  await f.element('secondary').emit('click');
+  assert.equal(f.element('modal').open, false);
+  assert.equal(f.element('board-start-panel').hidden, false);
+  assert.equal(f.element('timer').textContent, '00:00.000');
+  assert.ok(f.element('board').children.every(cell => cell.disabled));
+});
+test('failure offers home beside Again and home clears the ended game', async () => {
+  const f = await fixture(); await start(f);
+  const high = f.element('board').children.map((cell, i) => Number(cell.textContent) > 5 ? i : -1).filter(i => i >= 0);
+  await f.click(high[0]); await f.click(high[1]);
+  assert.equal(f.element('primary').textContent, 'Again?');
+  assert.equal(f.element('secondary').textContent, '메인 화면');
+  await f.element('secondary').emit('click');
+  assert.equal(f.element('modal').open, false);
+  assert.equal(f.element('board-start-panel').hidden, false);
+  assert.equal(Number(f.element('sum').textContent), 0);
+  assert.equal(Number(f.element('score').textContent), 0);
+  assert.equal(f.element('timer').textContent, '00:00.000');
+});
+test('returning home after saving keeps the leaderboard and allows a fresh game', async () => {
+  const f = await fixture(); await win(f);
+  f.element('player-name').value = 'Home test';
+  await f.element('name-form').emit('submit');
+  assert.equal(f.element('primary').textContent, 'Again?');
+  assert.equal(f.element('secondary').textContent, '메인 화면');
+  await f.element('secondary').emit('click'); await flush();
+  assert.equal(f.element('records').children[0].children[1].textContent, 'Home test');
+  assert.equal(f.element('board-start-panel').hidden, false);
+  await start(f);
+  assert.equal(f.element('modal').open, false);
+  assert.equal(Number(f.element('score').textContent), 0);
+  assert.ok(f.element('board').children.every(cell => !cell.disabled));
+});
+test('returning home from the name entry screen leaves an unsaved run unregistered', async () => {
+  const f = await fixture(); await win(f);
+  assert.equal(f.element('name-form').hidden, false);
+  await f.element('secondary').emit('click'); await flush();
+  assert.equal(f.element('modal').open, false);
+  assert.equal(f.element('board-start-panel').hidden, false);
+  assert.equal(f.storage.has('make-ten-best-times-v1'), false);
+});
+test('an in-flight ranking request cannot reopen name entry after returning home', async () => {
+  let reads = 0, resolveRanking;
+  const pending = new Promise(resolve => { resolveRanking = resolve; });
+  const handler = async request => {
+    if (request.method === 'GET' && ++reads === 2) return pending;
+    return Response.json({ records: [] });
+  };
+  const f = await fixture({ hosted: true, handler });
+  await win(f);
+  assert.equal(f.element('modal').open, true);
+  await f.element('secondary').emit('click');
+  resolveRanking(Response.json({ records: [] })); await flush(); await flush();
+  assert.equal(f.element('modal').open, false);
+  assert.equal(f.element('name-form').hidden, true);
+  assert.equal(f.element('board-start-panel').hidden, false);
 });
