@@ -124,6 +124,12 @@
   function showStartDialog() {
     showModal({ kicker: 'READY TO MAKE TEN?', title: '10을 만들어볼까요?', description: '여러 숫자를 골라 합계를 정확히 10으로 만드세요.\n10번 성공하면 게임이 끝납니다.', primary: '게임 시작', action: startGame, footnote: '1부터 9까지 · 5 × 5 숫자판 · 목표 100점' });
   }
+  function goToMain() {
+    screenVersion++;
+    cancelAnimationFrame(frame);
+    modal.close();
+    location.assign(new URL('../index.html', location.href).href);
+  }
   function select(index) {
     if (modal.open || game?.status !== 'playing') return;
     const clickedAt = performance.now();
@@ -158,7 +164,7 @@
       showModal({ icon: '!', fail: true, kicker: '조금 아깝네요!', title: 'Fail', description: `선택한 숫자의 합계가 ${result.sum}입니다.\n10을 넘으면 게임이 끝납니다.`, primary: 'Again?', action: startGame });
     }
   }
-  function showModal({ icon = '10', fail = false, kicker = '', title, description = '', primary = '', action = null, secondary = '메인 화면', onSecondary = showHome, result = false, footnote = '' }) {
+  function showModal({ icon = '10', fail = false, kicker = '', title, description = '', primary = '', action = null, secondary = '메인 화면', onSecondary = goToMain, result = false, footnote = '' }) {
     $('modal-icon').textContent = icon;
     $('modal-icon').classList.toggle('fail', fail);
     $('modal-kicker').textContent = kicker;
@@ -315,7 +321,8 @@
   }
   $('primary').addEventListener('click', () => modalAction?.());
   $('board-start').addEventListener('click', showStartDialog);
-  $('home-link').addEventListener('click', event => { event.preventDefault(); showHome(); });
+  $('home-link').addEventListener('click', event => { event.preventDefault(); goToMain(); });
+  $('header-home').addEventListener('click', event => { event.preventDefault(); goToMain(); });
   $('secondary').addEventListener('click', () => secondaryAction?.());
   $('name-form').addEventListener('submit', saveRecord);
   $('refresh').addEventListener('click', () => void loadRecords().catch(() => {}));

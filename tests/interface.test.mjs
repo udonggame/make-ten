@@ -33,11 +33,12 @@ async function fixture({ storage = new Map(), hosted = false, handler = null } =
   const element = id => { if (!elements.has(id)) elements.set(id, new Element()); return elements.get(id); };
   element('progress').children = Array.from({ length: 10 }, () => new Element());
   let now = 0;
+  const navigations = [];
   const context = vm.createContext({
-    console, Date, Math, Uint32Array, AbortSignal,
+    console, Date, Math, Uint32Array, AbortSignal, URL,
     document: { getElementById: element, createElement: () => new Element(), body: new Element() },
     window: { addEventListener() {} },
-    location: { protocol: hosted ? 'https:' : 'file:' },
+    location: { protocol: hosted ? 'https:' : 'file:', href: hosted ? 'https://make-ten.example/make-ten/index.html' : 'file:///game-hub/make-ten/index.html', assign: url => navigations.push(url) },
     crypto: { getRandomValues(array) { array[0] = 123; return array; }, randomUUID: () => 'test-record-12345' },
     localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) },
     performance: { now: () => now },
@@ -47,7 +48,7 @@ async function fixture({ storage = new Map(), hosted = false, handler = null } =
   });
   vm.runInContext(core, context); vm.runInContext(app, context);
   await flush();
-  return { element, storage, context, async click(index) { now += 100; await element('board').children[index].emit('click'); await flush(); } };
+  return { element, storage, context, navigations, async click(index) { now += 100; await element('board').children[index].emit('click'); await flush(); } };
 }
 function findTen(board) {
   const sums = new Map([[0, []]]);
@@ -133,7 +134,7 @@ test('hosted play saves through the function and a second visitor sees the recor
   assert.equal(second.element('records').children[0].children[1].textContent, 'MakeTen');
   assert.equal(second.element('storage-status').textContent, '전체 방문자의 기록이 저장됩니다.');
 });
-test('start dialog has a home button and returning home never starts the timer', async () => {
+test('start dialog home button navigates to the game selection page without starting', async () => {
   const f = await fixture();
   await f.element('board-start').emit('click');
   assert.equal(f.element('modal').open, true);
@@ -141,11 +142,11 @@ test('start dialog has a home button and returning home never starts the timer',
   assert.equal(f.element('secondary').hidden, false);
   await f.element('secondary').emit('click');
   assert.equal(f.element('modal').open, false);
-  assert.equal(f.element('board-start-panel').hidden, false);
+  assert.deepEqual(f.navigations, ['file:///game-hub/index.html']);
   assert.equal(f.element('timer').textContent, '00:00.000');
   assert.ok(f.element('board').children.every(cell => cell.disabled));
 });
-test('failure offers home beside Again and home clears the ended game', async () => {
+test('failure offers home beside Again and navigates to the selection page', async () => {
   const f = await fixture(); await start(f);
   const high = f.element('board').children.map((cell, i) => Number(cell.textContent) > 5 ? i : -1).filter(i => i >= 0);
   await f.click(high[0]); await f.click(high[1]);
@@ -153,12 +154,9 @@ test('failure offers home beside Again and home clears the ended game', async ()
   assert.equal(f.element('secondary').textContent, '메인 화면');
   await f.element('secondary').emit('click');
   assert.equal(f.element('modal').open, false);
-  assert.equal(f.element('board-start-panel').hidden, false);
-  assert.equal(Number(f.element('sum').textContent), 0);
-  assert.equal(Number(f.element('score').textContent), 0);
-  assert.equal(f.element('timer').textContent, '00:00.000');
+  assert.deepEqual(f.navigations, ['file:///game-hub/index.html']);
 });
-test('returning home after saving keeps the leaderboard and allows a fresh game', async () => {
+test('returning to game selection preserves the leaderboard on the next visit', async () => {
   const f = await fixture(); await win(f);
   f.element('player-name').value = 'Home test';
   await f.element('name-form').emit('submit');
@@ -166,18 +164,20 @@ test('returning home after saving keeps the leaderboard and allows a fresh game'
   assert.equal(f.element('secondary').textContent, '메인 화면');
   await f.element('secondary').emit('click'); await flush();
   assert.equal(f.element('records').children[0].children[1].textContent, 'Home test');
-  assert.equal(f.element('board-start-panel').hidden, false);
-  await start(f);
-  assert.equal(f.element('modal').open, false);
-  assert.equal(Number(f.element('score').textContent), 0);
-  assert.ok(f.element('board').children.every(cell => !cell.disabled));
+  assert.deepEqual(f.navigations, ['file:///game-hub/index.html']);
+  const nextVisit = await fixture({ storage: f.storage });
+  assert.equal(nextVisit.element('records').children[0].children[1].textContent, 'Home test');
+  await start(nextVisit);
+  assert.equal(nextVisit.element('modal').open, false);
+  assert.equal(Number(nextVisit.element('score').textContent), 0);
+  assert.ok(nextVisit.element('board').children.every(cell => !cell.disabled));
 });
 test('returning home from the name entry screen leaves an unsaved run unregistered', async () => {
   const f = await fixture(); await win(f);
   assert.equal(f.element('name-form').hidden, false);
   await f.element('secondary').emit('click'); await flush();
   assert.equal(f.element('modal').open, false);
-  assert.equal(f.element('board-start-panel').hidden, false);
+  assert.deepEqual(f.navigations, ['file:///game-hub/index.html']);
   assert.equal(f.storage.has('make-ten-best-times-v1'), false);
 });
 test('an in-flight ranking request cannot reopen name entry after returning home', async () => {
@@ -194,5 +194,11 @@ test('an in-flight ranking request cannot reopen name entry after returning home
   resolveRanking(Response.json({ records: [] })); await flush(); await flush();
   assert.equal(f.element('modal').open, false);
   assert.equal(f.element('name-form').hidden, true);
-  assert.equal(f.element('board-start-panel').hidden, false);
+  assert.deepEqual(f.navigations, ['https://make-ten.example/index.html']);
+});
+test('header and logo both return to the game selection page', async () => {
+  const f = await fixture({ hosted: true, handler: async () => Response.json({ records: [] }) });
+  await f.element('header-home').emit('click');
+  await f.element('home-link').emit('click');
+  assert.deepEqual(f.navigations, ['https://make-ten.example/index.html', 'https://make-ten.example/index.html']);
 });
