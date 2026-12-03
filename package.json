@@ -1,0 +1,13 @@
+{
+  "name": "make-ten",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Make Ten: a 5 by 5 number game with a persistent top ten leaderboard.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": { "@netlify/blobs": "^10.0.0" }
+}

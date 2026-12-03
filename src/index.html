@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#6447f5">
+  <meta name="description" content="숫자를 골라 합계 10을 만드세요. 100점까지 가장 빠르게, Make Ten!">
+  <title>Make Ten — 10을 만드는 가장 빠른 순간</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%236447f5'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='38' font-family='Arial' font-weight='bold' fill='white'%3E10%3C/text%3E%3C/svg%3E">
+  <style>/* INJECT_STYLE */</style>
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <a class="brand" href="./" aria-label="Make Ten 홈"><span class="brand-icon">10</span><span>MAKE TEN<span class="brand-dot">.</span></span></a>
+      <div class="header-actions"><button id="sound" class="quiet-button" type="button" aria-pressed="false">소리 끔</button><button id="help" class="quiet-button" type="button">게임 방법 <span class="help-mark">?</span></button></div>
+    </header>
+    <main>
+      <section class="intro"><p class="eyebrow">작은 숫자, 빠른 생각.</p><h1>10을 모으는<br class="mobile-break"> 가장 빠른 순간<span>.</span></h1><p class="intro-copy">합계는 10. 목표는 100점. 당신의 기록에 도전하세요.</p></section>
+      <div class="game-layout">
+        <section class="game-panel" aria-label="Make Ten 게임">
+          <div class="game-top"><div class="target"><span class="label">TARGET</span><strong>10</strong></div><div class="timer"><span class="label">TIME</span><strong id="timer">00:00.000</strong></div></div>
+          <div class="score-line"><div><span class="label">SCORE</span> <strong id="score">0</strong><span class="out-of"> / 100</span></div><span id="round-label">0 / 10 성공</span></div>
+          <div id="progress" class="progress" aria-label="목표 점수 100점"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          <div id="board" class="board" role="group" aria-label="5행 5열 숫자판"></div>
+          <div class="selection-bar"><span>현재 합계</span><div class="sum-value"><strong id="sum">0</strong><span> / 10</span></div><span id="selection-note">숫자를 골라주세요</span></div>
+          <p id="game-status" class="game-status" aria-live="polite">시작 버튼을 누르면 시간이 흐릅니다.</p>
+        </section>
+        <aside class="leaderboard" aria-labelledby="leaderboard-title">
+          <div class="leaderboard-heading"><div class="trophy" aria-hidden="true">♛</div><p class="eyebrow">명예의 전당</p><h2 id="leaderboard-title">BEST TIME<span>.</span></h2><p>100점까지, 가장 빠른 10명</p></div>
+          <div class="table-heading"><span>순위</span><span>이름</span><span>기록</span></div>
+          <ol id="records" class="records" aria-label="최고 기록 10위"></ol>
+          <div class="leaderboard-footer"><p id="storage-status" aria-live="polite">기록을 불러오는 중…</p><button id="refresh" type="button" class="text-button">새로고침</button></div>
+        </aside>
+      </div>
+      <footer class="page-footer"><span>MAKE 10. REACH 100.</span><span>클릭 또는 터치로 플레이하세요.</span></footer>
+    </main>
+  </div>
+  <dialog id="modal" aria-labelledby="modal-title">
+    <div class="dialog-content"><div id="modal-icon" class="modal-icon">10</div><p id="modal-kicker" class="eyebrow">READY TO MAKE TEN?</p><h2 id="modal-title">10을 만들어볼까요?</h2><p id="modal-description" class="modal-description">여러 숫자를 골라 합계를 정확히 10으로 만드세요.<br>10번 성공하면 게임이 끝납니다.</p><div id="result" class="result" hidden><span>YOUR TIME</span><strong id="result-time">00:00.000</strong></div><form id="name-form" hidden><label for="player-name">명예의 전당에 남길 이름</label><div class="name-input-wrap"><input id="player-name" name="playerName" maxlength="16" placeholder="이름 또는 닉네임" autocomplete="nickname" required><button id="save-record" class="primary-button" type="submit">기록 등록</button></div></form><p id="modal-message" class="modal-message" aria-live="polite"></p><button id="primary" class="primary-button wide" type="button">게임 시작</button><button id="secondary" class="secondary-button wide" type="button" hidden>닫기</button><p id="modal-footnote" class="modal-footnote">1부터 9까지 · 5 × 5 숫자판 · 목표 100점</p></div>
+  </dialog>
+  <script>/* INJECT_CORE */</script>
+  <script>/* INJECT_APP */</script>
+</body>
+</html>

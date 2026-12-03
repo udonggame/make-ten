@@ -1,0 +1,75 @@
+# Make Ten
+
+5×5 숫자판에서 선택한 숫자의 합을 10으로 만드는 웹게임입니다.
+
+## 게임 규칙
+
+- 각 칸에는 1부터 9까지의 숫자가 표시됩니다.
+- `게임 시작`을 누른 순간부터 경과 시간을 측정합니다.
+- 임의의 여러 칸을 차례로 누르면 선택 색이 바뀌고 합계가 올라갑니다. 인접한 칸일 필요는 없습니다.
+- 이미 선택한 칸은 다시 눌러도 더해지지 않습니다. 선택 취소는 없습니다.
+- 합계가 정확히 10이면 선택한 칸만 새 숫자로 바뀌며 10점을 얻습니다.
+- 합계가 10을 넘으면 즉시 Fail입니다. `Again?`으로 다시 시작합니다.
+- 100점에 도달한 순간 시간을 멈춥니다. TOP 10에 해당하면 이름을 입력해 저장합니다.
+- 기록이 10개보다 적으면 완주 기록을 등록할 수 있습니다. 10위와 같은 시간은 기존 기록을 우선합니다.
+- 시간은 밀리초 단위로 기록하며 빠른 순서로 정렬합니다.
+- 매우 드물게 합계 10을 만들 수 없는 판이 되면, 새로 채우는 칸만 다시 추첨해 진행 가능한 상태를 유지합니다.
+
+## 컴퓨터에서 바로 실행
+
+`dist/index.html`을 더블클릭하면 됩니다. 필요한 화면과 코드를 모두 포함한 파일이며 외부 이미지나 폰트를 불러오지 않습니다.
+
+이때 명예의 전당은 **현재 브라우저의 localStorage**에 저장됩니다. 브라우저 데이터를 지우거나 다른 브라우저를 사용하면 같은 기록을 볼 수 없습니다. Netlify 배포 후 공유 기록과도 별개입니다.
+
+## GitHub에 등록
+
+1. GitHub 로그인 후 오른쪽 위 `+` → `New repository`를 선택합니다.
+2. 저장소 이름은 `make-ten`으로 정합니다. 공개 여부는 원하는 대로 선택합니다.
+3. 저장소를 만든 후 `uploading an existing file` 또는 `Add file` → `Upload files`를 선택합니다.
+4. 이 프로젝트 폴더 **안의 파일과 하위 폴더**를 올립니다. 저장소 최상위에 `package.json`, `netlify.toml`, `src`, `scripts`, `netlify`, `dist`가 있어야 합니다.
+5. `Commit changes`로 저장합니다. ZIP 자체만 업로드하면 실행되지 않습니다. ZIP을 먼저 풀어주세요.
+
+## Netlify에 연결
+
+1. Netlify 로그인 후 `Add new project` → `Import a Git repository`를 선택합니다.
+2. GitHub를 선택하고 `make-ten` 저장소 접근을 허용합니다.
+3. `make-ten` 저장소를 선택합니다.
+4. Base directory는 비워두고, Build command는 `npm run build`, Publish directory는 `dist`인지 확인합니다. `netlify.toml`에 설정되어 있습니다.
+5. `Publish`로 배포합니다. 필요한 패키지와 서버 함수를 Netlify가 함께 준비합니다.
+6. 방문자가 접근할 수 있는 공개 상태인지 확인하고 제공된 사이트 주소를 공유합니다. 새 계정은 비공개로 시작할 수 있습니다.
+
+GitHub 파일을 수정하고 Commit하면 Netlify가 연결된 브랜치를 다시 배포합니다.
+
+**공유 명예의 전당을 사용하려면 위의 GitHub 연결 배포를 사용하세요.** `dist/index.html`만 수동 업로드하거나 GitHub Pages에 올리면 서버 저장 기능이 포함되지 않습니다.
+
+## 기록 저장 구조
+
+- 사이트의 `GET /api/leaderboard`: 현재 TOP 10을 불러옵니다.
+- `POST /api/leaderboard`: 이름, 시간, 완료한 게임의 선택 내역을 검증한 후 순위에 들면 등록합니다.
+- Netlify Functions와 `@netlify/blobs`의 사이트 공용 저장소를 사용합니다. 별도 데이터베이스 가입이나 비밀키 입력이 필요하지 않습니다.
+- 저장소 이름: `make-ten-v1`, 키: `top-ten`. 새 배포를 해도 같은 Netlify 프로젝트의 기록이 유지됩니다.
+- 조건부 쓰기와 재시도로 동시 등록 시 기존 기록이 덮어써지는 것을 방지합니다.
+- 등록 요청을 반복해도 같은 게임 ID는 중복 등록하지 않습니다.
+- 네트워크 오류가 발생하면 저장 성공으로 표시하지 않으며, 같은 기록을 재시도할 수 있습니다.
+- 개인용 캐주얼 게임 수준의 검증입니다. 선택 내역과 100점 완주는 서버에서 확인하지만, 브라우저에서 보고하는 시간이나 자동 플레이를 엄격하게 보증하는 대회용 검증은 아닙니다.
+- 기록은 방문자가 볼 수 있는 이름과 시간으로 공개됩니다. 닉네임을 사용해도 됩니다.
+
+## 소스 수정과 확인
+
+Node.js 22 이상에서:
+
+```sh
+npm install
+npm run build
+npm test
+```
+
+`src/index.html`, `src/style.css`, `src/core.js`, `src/app.js`를 수정하고 빌드하면 `dist/index.html`에 반영됩니다.
+
+테스트는 기본 규칙, 100점 완주, 실패, 잘못된 선택, 순위 정렬, 저장 실패, 중복 등록과 동시 등록을 검사합니다. 실제 배포 후에는 다른 브라우저에서 공유 기록을 불러오는지도 확인하세요.
+
+## 공식 안내
+
+- GitHub 저장소 만들기: https://docs.github.com/en/get-started/start-your-journey/creating-a-repository-for-your-project-on-github
+- Netlify 저장소 연결 배포: https://docs.netlify.com/start/quickstarts/deploy-from-repository/
+- Netlify Blobs: https://docs.netlify.com/build/data-and-storage/netlify-blobs/
