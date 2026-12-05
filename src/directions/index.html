@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#246f72">
+  <meta name="description" content="빠르게 바뀌는 네 칸, 고정되는 한 번의 신호. 방향키로 반응하고 5번의 합계 기록에 도전하세요.">
+  <title>동서남북 — UDONG GAME</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23246f72'/%3E%3Cpath d='M25 9h14v16h16v14H39v16H25V39H9V25h16z' fill='%23e0f77f'/%3E%3C/svg%3E">
+  <style>/* INJECT_DIRECTION_STYLE */</style>
+</head>
+<body>
+  <div class="page">
+    <header class="masthead"><a class="brand" href="../index.html" aria-label="게임 선택 메인 화면"><span class="brand-icon">+</span><span>동서남북<span class="brand-dot">.</span></span></a><div class="header-actions"><a class="quiet-button" href="../index.html">메인 화면</a><button id="help" class="quiet-button" type="button">게임 방법</button></div></header>
+    <main>
+      <section class="intro"><p class="eyebrow">순간을 보고, 방향을 누르세요.</p><h1>네 방향, 한 번의 신호<span>.</span></h1><p>2초 동안 기다렸다가, <strong>노란색으로 고정된 칸</strong>의 방향키를 누르세요.</p></section>
+      <div class="game-layout">
+        <section class="game-panel" aria-label="동서남북 게임">
+          <div class="game-top"><div><span class="label">ROUND</span><strong id="round">0 <small>/ 5</small></strong></div><div class="total"><span class="label">TOTAL TIME</span><strong id="total-time">0.000<small>초</small></strong></div></div>
+          <div class="phase-bar"><span id="phase-label">준비</span><p id="status" aria-live="polite">시작 버튼을 누르면 첫 번째 라운드가 시작됩니다.</p></div>
+          <div id="direction-board" class="direction-board" role="group" aria-label="3행 3열 중 동서남북 네 칸">
+            <div class="empty" aria-hidden="true"></div><button id="north" class="tile" type="button" aria-label="북쪽, 위쪽 방향키"><span>북</span></button><div class="empty" aria-hidden="true"></div>
+            <button id="west" class="tile" type="button" aria-label="서쪽, 왼쪽 방향키"><span>서</span></button><div class="empty" aria-hidden="true"></div><button id="east" class="tile" type="button" aria-label="동쪽, 오른쪽 방향키"><span>동</span></button>
+            <div class="empty" aria-hidden="true"></div><button id="south" class="tile" type="button" aria-label="남쪽, 아래쪽 방향키"><span>남</span></button><div class="empty" aria-hidden="true"></div>
+          </div>
+          <p class="input-hint">방향키로 선택 · 휴대폰에서는 칸을 터치하세요</p>
+          <div id="start-controls" class="start-controls"><button id="start" type="button" class="primary-button">게임 시작</button></div>
+          <div class="round-history" aria-label="다섯 번의 반응시간"><div class="history-heading"><span>나의 반응시간</span><span>5회 합계 × 100 = 점수</span></div><ol id="round-results"></ol></div>
+          <div class="score-bar"><span>현재 점수 <small>낮을수록 좋은 기록</small></span><strong id="score">0.0</strong></div>
+        </section>
+        <aside class="leaderboard" aria-labelledby="leaderboard-title"><div class="leaderboard-heading"><p class="eyebrow">명예의 전당</p><h2 id="leaderboard-title">BEST TIME<span>.</span></h2><p>다섯 번의 반응시간, 가장 빠른 10명</p></div><div class="table-heading"><span>순위</span><span>이름</span><span>점수 / 합계</span></div><ol id="records" class="records"></ol><div class="leaderboard-footer"><p id="storage-status" aria-live="polite">기록을 불러오는 중…</p><button id="refresh" class="text-button" type="button">새로고침</button></div></aside>
+      </div>
+      <footer><span>SEE THE SIGNAL. FIND YOUR DIRECTION.</span><a href="../index.html">게임 선택 메인 화면</a></footer>
+    </main>
+  </div>
+  <dialog id="modal" aria-labelledby="modal-title"><div class="dialog-content"><div id="modal-icon" class="modal-icon">+</div><p id="modal-kicker" class="eyebrow"></p><h2 id="modal-title"></h2><p id="modal-description" class="modal-description"></p><div id="result" class="result" hidden><span>YOUR SCORE</span><strong id="result-score">0.0</strong><p id="result-time">5회 합계 0.000초</p></div><form id="name-form" hidden><label for="player-name">명예의 전당에 남길 이름</label><div class="name-input-wrap"><input id="player-name" maxlength="16" placeholder="이름 또는 닉네임" autocomplete="nickname" required><button id="save-record" type="submit" class="primary-button">기록 등록</button></div></form><p id="modal-message" class="modal-message" aria-live="polite"></p><div class="dialog-actions"><button id="primary" type="button" class="primary-button">Again?</button><a class="secondary-button" href="../index.html">메인 화면</a></div></div></dialog>
+  <script>/* INJECT_DIRECTION_CORE */</script>
+  <script>/* INJECT_DIRECTION_APP */</script>
+</body>
+</html>
