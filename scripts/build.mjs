@@ -25,3 +25,7 @@ await writeFile(new URL('dist/index.html', root), hubOutput, 'utf8');
 await writeFile(new URL('dist/make-ten/index.html', root), output, 'utf8');
 await writeFile(new URL('dist/directions/index.html', root), directionOutput, 'utf8');
 console.log('Built game selection, Make Ten, and 동서남북.');
+
+await mkdir(new URL('dist/addition/', root), { recursive: true });
+await writeFile(new URL('dist/addition/index.html', root), await read('src/addition/index.html'), 'utf8');
+console.log('Built Addition I.');
