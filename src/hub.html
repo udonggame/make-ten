@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#6447f5">
-  <meta name="description" content="Make Ten, 초감각 게임, 동서남북, Addition Ⅰ. 마음에 드는 게임을 골라 나의 최고 기록에 도전하세요.">
-  <title>UDONG GAME — 게임 선택</title>
+  <meta name="description" content="Make Ten, 초감각 게임, 동서남북, Addition Ⅰ, NINE DODGE, 배수 찾기. 마음에 드는 게임을 골라 나의 최고 기록에 도전하세요.">
+  <title>우동게임제작소 — UDONG GAME</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%236447f5'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-size='42' font-family='Arial' font-weight='bold' fill='white'%3EU%3C/text%3E%3C/svg%3E">
   <style>
     :root{color-scheme:light;--ink:#202432;--muted:#727888;--purple:#6447f5;--line:#e5e7ef;font-family:Inter,Pretendard,"Noto Sans KR",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:16px;color:var(--ink);background:#f6f7fb}
@@ -29,14 +29,73 @@
     .sample-board{grid-template-columns:repeat(5,31px);gap:5px;padding:12px}.sample-board span{width:31px;height:31px;font-size:18px}
     @media(max-width:980px) and (min-width:761px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}.card-description{min-height:56px}.card-bottom{flex-direction:row;align-items:center}.play-label{width:auto;margin:0}}
     @media(max-width:760px){.games{grid-template-columns:1fr}.preview{height:255px}.card-body{padding:23px}.card-description{font-size:15px;min-height:0}.card-bottom{flex-direction:row;align-items:center}.play-label{width:auto;margin:0}}
+
+    /* Six-game library: a compact, accessible dashboard; individual game pages are unchanged. */
+    .page{max-width:1240px;padding:0 32px 20px}
+    .header{height:73px}
+    .header-label{padding:7px 13px}
+    .brand{font-size:22px}
+    .brand-icon{width:38px;height:38px;font-size:24px;border-radius:12px}
+    .intro{padding:24px 0 21px}
+    .eyebrow{margin:0 0 7px;font-size:12px}
+    h1{font-size:clamp(29px,3.4vw,40px);letter-spacing:-1.7px;margin:0 0 8px}
+    .intro-copy{font-size:14px;line-height:1.5}
+    .games-heading{margin:0 0 10px}
+    .games-heading>span{font-weight:650;letter-spacing:0.06em}
+    .games{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+    .game-card{border-radius:19px;min-width:0;display:flex;flex-direction:column}
+    .preview{height:clamp(112px,16vh,156px);flex-shrink:0}
+    .card-body{padding:13px 15px 14px;display:flex;flex-direction:column;flex:1}
+    .category{align-self:flex-start;margin:0 0 6px;font-size:10px;padding:4px 7px;line-height:1.1}
+    .card-body h3{font-size:22px;margin:0 0 5px;letter-spacing:-.55px;line-height:1.2}
+    .card-description{font-size:12.5px;line-height:1.55;min-height:39px;flex:1}
+    .card-bottom{margin-top:10px;padding-top:9px;flex-direction:row;align-items:center;gap:6px}
+    .game-detail{font-size:10px;line-height:1.2}
+    .play-label{width:auto;margin:0;padding:8px 10px;line-height:1.2;font-size:12px;border-radius:7px;min-height:32px}
+    .footer{padding-top:13px;font-size:11px;line-height:1.45}
+    .preview-ten::before{width:240px;height:240px;right:-110px;top:-82px}.preview-ten::after{width:302px;height:302px;right:-140px;top:-110px}
+    .sample-board{grid-template-columns:repeat(5,19px);gap:3px;padding:7px;border-radius:11px;transform:rotate(-8deg)}
+    .sample-board span{width:19px;height:19px;font-size:12px;border-radius:5px}
+    .ten-bubble{right:calc(50% - 83px);bottom:12px;width:44px;height:44px;border-width:3px;border-radius:13px;font-size:24px}
+    .preview-sense{gap:8px}
+    .preview-lamps{gap:7px}.preview-lamps span{width:17px;height:17px;font-size:9px}
+    .sense-button{width:86px;height:86px;font-size:18px;box-shadow:0 6px 0 #9d2e1a,0 11px 20px #10185b55,inset 0 -4px 10px #9c271829}
+    .sense-button small{font-size:7px;margin-top:3px}
+    .preview-cross{grid-template-columns:repeat(3,34px);grid-template-rows:repeat(3,34px);gap:4px}
+    .preview-cross span{font-size:13px;border-radius:8px}.preview-cross .cross-east{font-size:11px}
+    .preview-addition{background:radial-gradient(circle at 20% 0,#fff,#eaf7ff 66%)}
+    .balloon-row{width:85%;display:flex;align-items:center;justify-content:center;gap:6px}
+    .balloon{--b:#63bcff;position:relative;flex:0 0 auto;display:grid;place-items:center;width:clamp(32px,3.75vw,43px);height:clamp(37px,4.4vw,50px);border-radius:48% 48% 50% 50%;background:radial-gradient(ellipse at 28% 23%,#fff 0, color-mix(in srgb,var(--b) 45%,white) 24%,var(--b) 63%);box-shadow:inset -3px -4px 8px #0001,0 3px 7px #26384110;font-size:clamp(14px,1.65vw,20px);font-weight:800;color:#25313d}
+    .balloon:after{content:"";position:absolute;width:6px;height:6px;background:var(--b);bottom:-4px;left:calc(50% - 3px);transform:rotate(45deg);border-radius:1px}
+    .b-blue{--b:#63bcff}.b-pink{--b:#ff849d}.b-green{--b:#68d5a6}.b-yellow{--b:#ffd66a}.b-purple{--b:#b49aff}.b-coral{--b:#ff9b82}
+    .balloon-row .balloon:nth-child(2n){transform:translateY(-13px) rotate(6deg)}.balloon-row .balloon:nth-child(odd){transform:translateY(7px) rotate(-5deg)}
+    .preview-dodge{background:radial-gradient(ellipse at 50% 38%,#2b465e 0,#17283b 48%,#101a2a 100%)}
+    .dodge-tunnel{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(42deg,transparent 49.8%,#81adc622 50%,transparent 50.2%),linear-gradient(-42deg,transparent 49.8%,#81adc622 50%,transparent 50.2%)}
+    .dodge-tunnel i{position:absolute;width:82%;height:86%;border:1px solid #80b5d43c;border-radius:5px}
+    .dodge-tunnel i:nth-child(2){width:54%;height:62%;opacity:.7}.dodge-tunnel i:nth-child(3){width:28%;height:38%;opacity:.6}
+    .dodge-board{width:100px;height:100px;position:relative;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:2px;transform:perspective(250px) rotateX(9deg) rotateZ(-4deg);box-shadow:0 0 30px #4bd9f01b;border:1px solid #80bbd98f;background:#49627880;z-index:1}
+    .dodge-board span{background:#172a3e93;border:1px solid #7298b359;position:relative}
+    .dodge-board .obstacle{background:linear-gradient(135deg,#f89a7bcc,#e15d54ae);border-color:#ffc5a9;box-shadow:inset 4px 4px 0 #ffffff25,inset -4px -4px 0 #8c303d39,0 0 8px #ff9f7b36;transform:scale(.88)}
+    .dodge-board .dodge-player:after{content:"";position:absolute;inset:7px;border-radius:4px;background:#55e1e6;box-shadow:0 0 10px #5de8ed99}
+    .dodge-card .category{background:#eef3f8;color:#344f68}.dodge-card .play-label{background:#243d54}
+    .preview-multiple{background:radial-gradient(circle at 12% 0,#e6f9ff,#e3f6ed 70%)}
+    .multiple-target{position:absolute;top:10px;left:12px;background:#107680;color:#fff;border-radius:7px;letter-spacing:-.4px;padding:6px 9px;font-size:11px;font-weight:800;z-index:2}
+    .balloon-cloud{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;width:80%;padding-left:11px}
+    .balloon-cloud .balloon{width:clamp(29px,3.4vw,38px);height:clamp(33px,3.95vw,44px);font-size:clamp(12px,1.4vw,17px)}
+    .balloon-cloud .balloon:nth-child(1){transform:translateY(19px) rotate(-7deg)}.balloon-cloud .balloon:nth-child(2){transform:translateY(-15px) rotate(8deg)}.balloon-cloud .balloon:nth-child(3){transform:translateY(17px)}.balloon-cloud .balloon:nth-child(4){transform:translateY(-22px) rotate(5deg)}.balloon-cloud .balloon:nth-child(5){transform:translateY(19px) rotate(-3deg)}.balloon-cloud .balloon:nth-child(6){transform:translateY(-17px)}.balloon-cloud .balloon:nth-child(7){transform:translateY(16px) rotate(5deg)}
+    .multiple-card .category{background:#e7f6ef;color:#167375}.multiple-card .play-label{background:#107680}
+    @media(min-width:900px) and (max-height:820px){.header{height:59px}.intro{padding:15px 0 14px}.eyebrow{margin-bottom:4px}h1{font-size:33px;margin-bottom:5px}.preview{height:112px}.games{gap:12px}.card-body{padding:10px 13px 11px}.category{margin-bottom:4px}.card-body h3{font-size:20px;margin-bottom:4px}.card-bottom{margin-top:7px;padding-top:7px}.footer{padding-top:9px}}
+    @media(max-width:899px){.page{max-width:760px;padding:0 22px 22px}.header{height:67px}.intro{padding:22px 0 18px}.games{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.preview{height:134px}.card-body{padding:12px 13px}.mobile-break{display:none}.footer{display:block}}
+    @media(max-width:550px){.page{padding:0 12px 18px}.header{height:58px}.brand{font-size:19px;gap:8px}.brand-icon{width:31px;height:31px;font-size:21px;border-radius:10px}.header-label{font-size:11px;padding:6px 9px}.intro{padding:17px 0 15px}.eyebrow{font-size:11px}h1{font-size:27px;letter-spacing:-1.2px}.intro-copy{font-size:12px}.games-heading h2{font-size:14px}.games{gap:9px}.game-card{border-radius:13px}.preview{height:100px}.card-body{padding:10px 10px 11px}.card-body h3{font-size:16px;letter-spacing:-.5px;line-height:1.2}.category{font-size:9px;padding:3px 5px;margin:0 0 5px}.card-description{font-size:11px;line-height:1.45;min-height:34px}.card-description br{display:none}.card-bottom{flex-direction:column;align-items:stretch;gap:7px;margin-top:8px;padding-top:7px}.game-detail{font-size:10px}.play-label{width:100%;min-height:34px;font-size:11px;padding:8px}.sample-board{grid-template-columns:repeat(5,14px);gap:3px;padding:5px}.sample-board span{width:14px;height:14px;font-size:9px;border-radius:4px}.ten-bubble{width:34px;height:34px;font-size:18px;right:calc(50% - 61px);bottom:5px}.sense-button{width:62px;height:62px;font-size:14px}.sense-button small{font-size:5px}.preview-sense{gap:5px}.preview-lamps{gap:5px}.preview-lamps span{width:13px;height:13px;font-size:7px}.preview-cross{grid-template-columns:repeat(3,26px);grid-template-rows:repeat(3,26px);gap:3px}.preview-cross span{font-size:10px;border-radius:6px}.preview-cross .cross-east{font-size:8px}.balloon-row{gap:3px;width:100%}.balloon-row .balloon{width:24px;height:29px;font-size:12px}.dodge-board{width:76px;height:76px}.dodge-board .dodge-player:after{inset:5px}.multiple-target{top:5px;left:5px;font-size:8px;padding:4px 6px}.balloon-cloud{gap:2px;width:100%;padding-left:0}.balloon-cloud .balloon{width:19px;height:23px;font-size:9px}.balloon-cloud .balloon:nth-child(2n){transform:translateY(-3px)}.balloon-cloud .balloon:nth-child(odd){transform:translateY(18px)}}
+    @media(max-width:350px){.page{padding:0 9px 16px}.games{gap:7px}.card-body{padding:9px 8px}.card-body h3{font-size:15px}.card-description{font-size:10.5px}.game-detail{font-size:9px}.brand{font-size:17px}}
   </style>
 </head>
 <body>
   <div class="page">
     <header class="header"><a class="brand" href="./index.html" aria-label="UDONG GAME 메인 화면"><span class="brand-icon">U</span><span>UDONG GAME<span>.</span></span></a><span class="header-label">게임 선택</span></header>
     <main>
-      <section class="intro"><p class="eyebrow">잠깐의 도전, 새로운 기록.</p><h1>어떤 게임에<br class="mobile-break"> 도전할까요<span>?</span></h1><p class="intro-copy">숫자와 시간, 그리고 순간의 반응.<br>마음에 드는 게임을 골라 나의 최고 기록에 도전하세요.</p></section>
-      <section aria-labelledby="games-title"><div class="games-heading"><h2 id="games-title">플레이할 게임</h2><span>4 GAMES</span></div>
+      <section class="intro"><p class="eyebrow">우동게임제작소</p><h1>어떤 게임에<br class="mobile-break"> 도전할까요<span>?</span></h1><p class="intro-copy">숫자와 시간, 순간의 반응. 원하는 게임을 선택해 최고 기록에 도전하세요.</p></section>
+      <section aria-labelledby="games-title"><div class="games-heading"><h2 id="games-title">플레이할 게임</h2><span>6 GAMES</span></div>
         <div class="games">
           <a class="game-card" id="make-ten-link" href="./make-ten/index.html" aria-label="Make Ten 게임 시작">
             <div class="preview preview-ten" aria-hidden="true"><div class="sample-board"><span class="selected">3</span><span class="selected">7</span><span>5</span><span>2</span><span>8</span><span>9</span><span>4</span><span>1</span><span>6</span><span>3</span><span>2</span><span>8</span><span>7</span><span>4</span><span>5</span><span>6</span><span>1</span><span>9</span><span>3</span><span>7</span><span>4</span><span>5</span><span>2</span><span>8</span><span>1</span></div><span class="ten-bubble">10</span></div>
@@ -51,13 +110,22 @@
             <div class="card-body"><span class="category">반응속도</span><h3>동서남북</h3><p class="card-description">고정되는 한 칸, 방향키를 누르세요!<br>다섯 번의 반응시간으로 최고 기록에 도전하세요.</p><div class="card-bottom"><span class="game-detail">동·서·남·북 · BEST TIME</span><span class="play-label">게임 시작</span></div></div>
           </a>
           <a class="game-card" id="addition-link" href="./addition/index.html" aria-label="Addition Ⅰ 게임 시작">
-            <div class="preview" style="background:#eaf7ff;gap:9px;flex-wrap:wrap;padding:32px" aria-hidden="true"><span style="display:grid;place-items:center;width:57px;height:68px;border-radius:50%;background:radial-gradient(circle at 30% 25%,white,#63bcff 65%);box-shadow:inset -4px -5px 9px #0002;font-size:25px;font-weight:800">8</span><span style="display:grid;place-items:center;width:57px;height:68px;border-radius:50%;background:radial-gradient(circle at 30% 25%,white,#ff849d 65%);box-shadow:inset -4px -5px 9px #0002;font-size:25px;font-weight:800">3</span><span style="display:grid;place-items:center;width:57px;height:68px;border-radius:50%;background:radial-gradient(circle at 30% 25%,white,#66d9a1 65%);box-shadow:inset -4px -5px 9px #0002;font-size:25px;font-weight:800">5</span><span style="display:grid;place-items:center;width:57px;height:68px;border-radius:50%;background:radial-gradient(circle at 30% 25%,white,#ffd66a 65%);box-shadow:inset -4px -5px 9px #0002;font-size:25px;font-weight:800">7</span><span style="display:grid;place-items:center;width:57px;height:68px;border-radius:50%;background:radial-gradient(circle at 30% 25%,white,#b49aff 65%);box-shadow:inset -4px -5px 9px #0002;font-size:25px;font-weight:800">4</span></div>
+            <div class="preview preview-addition" aria-hidden="true"><div class="balloon-row"><span class="balloon b-blue">8</span><span class="balloon b-pink">3</span><span class="balloon b-green">5</span><span class="balloon b-yellow">7</span><span class="balloon b-purple">4</span></div></div>
             <div class="card-body"><span class="category">암산 속도</span><h3>Addition Ⅰ</h3><p class="card-description">떠다니는 풍선 다섯 개의 숫자를 더하세요.<br>10번 연속 정답에 도전!</p><div class="card-bottom"><span class="game-detail">10문제 · BEST TIME</span><span class="play-label">게임 시작</span></div></div>
+          </a>
+          <a class="game-card dodge-card" id="nine-dodge-link" href="https://nine-dodge-josi.netlify.app/" aria-label="NINE DODGE 게임 시작">
+            <div class="preview preview-dodge" aria-hidden="true"><div class="dodge-tunnel"><i></i><i></i><i></i></div><div class="dodge-board"><span></span><span class="obstacle"></span><span></span><span></span><span class="dodge-player"></span><span class="obstacle"></span><span class="obstacle"></span><span></span><span></span></div></div>
+            <div class="card-body"><span class="category">장애물 회피</span><h3>NINE DODGE</h3><p class="card-description">다가오는 3×3 장애물을 피해<br>최대한 오래 살아남으세요.</p><div class="card-bottom"><span class="game-detail">3 × 3 · 생존 시간</span><span class="play-label">게임 시작</span></div></div>
+          </a>
+          <a class="game-card multiple-card" id="multiple-hunt-link" href="https://multiple-hunt-josi.netlify.app/" aria-label="배수 찾기 게임 시작">
+            <div class="preview preview-multiple" aria-hidden="true"><span class="multiple-target">7의 배수</span><div class="balloon-cloud"><span class="balloon b-blue">28</span><span class="balloon b-pink">43</span><span class="balloon b-green">63</span><span class="balloon b-yellow">35</span><span class="balloon b-purple">82</span><span class="balloon b-coral">56</span><span class="balloon b-blue">19</span></div></div>
+            <div class="card-body"><span class="category">수학 순발력</span><h3>배수 찾기</h3><p class="card-description">올바른 배수 풍선 5개를 터뜨리세요.<br>오답 없이 5라운드에 도전!</p><div class="card-bottom"><span class="game-detail">5라운드 · BEST TIME</span><span class="play-label">게임 시작</span></div></div>
           </a>
         </div>
       </section>
     </main>
-    <footer class="footer"><p>각 게임에서 ‘메인 화면’을 누르면 이곳으로 돌아옵니다.<br>게임별 리더보드는 각각 저장됩니다.</p><span>SMALL GAMES. YOUR OWN RECORD.</span></footer>
+    <footer class="footer"><p>게임을 마치면 ‘메인 화면’ 또는 브라우저의 뒤로 가기를 누르세요. 게임별 기록은 각각 저장됩니다.</p></footer>
   </div>
 </body>
 </html>
+
