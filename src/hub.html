@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#6447f5">
-  <meta name="description" content="Make Ten, 초감각 게임, 동서남북, Addition Ⅰ, NINE DODGE, 배수 찾기. 마음에 드는 게임을 골라 나의 최고 기록에 도전하세요.">
+  <meta name="description" content="Make Ten, 초감각 게임, 동서남북, Addition Ⅰ, NINE DODGE, 배수 찾기, 끝말잇기. 마음에 드는 게임을 골라 나의 최고 기록에 도전하세요.">
   <title>우동게임제작소 — UDONG GAME</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%236447f5'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-size='42' font-family='Arial' font-weight='bold' fill='white'%3EU%3C/text%3E%3C/svg%3E">
   <style>
@@ -106,14 +106,23 @@
       .card-body{gap:5px 6px;padding:10px 12px 11px}.card-body h3{font-size:20px}.card-description{font-size:12px}.card-bottom{padding-top:7px}.footer{padding-top:8px}
       .sample-board{grid-template-columns:repeat(5,15px);gap:3px;padding:6px}.sample-board span{width:15px;height:15px;font-size:10px}.ten-bubble{width:37px;height:37px;font-size:20px;right:calc(50% - 69px);bottom:6px}.sense-button{width:68px;height:68px;font-size:15px}.sense-button small{font-size:6px}.preview-lamps span{width:14px;height:14px;font-size:8px}.preview-sense{gap:6px}.preview-cross{grid-template-columns:repeat(3,29px);grid-template-rows:repeat(3,29px);gap:3px}.dodge-board{width:81px;height:81px}.multiple-target{top:6px;left:10px}
     }
+  
+    /* Seven games: compact four-column desktop, two-column touch layout. */
+    .preview-word{background:radial-gradient(ellipse at 24% 14%,#fffdf4,#e9edda 80%);gap:7px}
+    .word-preview-tile{display:grid;place-items:center;width:44px;height:48px;background:#fffef8;border:1px solid #cdd4be;border-radius:9px;box-shadow:0 4px 0 #c9d3bb;color:#285d49;font-size:24px;font-weight:900;transform:rotate(-5deg)}
+    .word-preview-tile:nth-child(2){transform:translateY(-4px) rotate(4deg)}.word-preview-tile:last-child{background:#dd683c;border-color:#c45c32;color:white;box-shadow:0 4px 0 #b44e2b;transform:rotate(8deg)}
+    .word-card .category{background:#e8efdf;color:#38664b}.word-card .play-label{background:#285d49}
+    @media(min-width:900px){.games{grid-template-columns:repeat(4,minmax(0,1fr))}.card-body h3{font-size:19px}.category{font-size:9px}.card-body{padding:11px 13px;gap:6px 4px}.card-description{font-size:12px}.card-bottom{gap:5px}.game-detail{font-size:9.5px}.play-label{font-size:11px}}
+    @media(min-width:900px) and (max-width:1070px){.page{padding-inline:18px}.games{gap:10px}.card-body{grid-template-columns:minmax(0,1fr);grid-template-areas:"name" "type" "description" "bottom"}.category{justify-self:start}.card-body h3{font-size:18px}.card-bottom{align-items:stretch;flex-direction:column}.play-label{width:100%}}
+    @media(max-width:550px){.preview-word{gap:4px}.word-preview-tile{width:30px;height:34px;font-size:17px;border-radius:6px;box-shadow:0 3px 0 #c9d3bb}}
   </style>
 </head>
 <body>
   <div class="page">
     <header class="header"><a class="brand" href="./index.html" aria-label="UDONG GAME 메인 화면"><span class="brand-icon">U</span><span>UDONG GAME<span>.</span></span></a><span class="header-label">게임 선택</span></header>
     <main>
-      <section class="intro"><p class="eyebrow">우동게임제작소</p><h1>어떤 게임에<br class="mobile-break"> 도전할까요<span>?</span></h1><p class="intro-copy">숫자와 시간, 순간의 반응. 원하는 게임을 선택해 최고 기록에 도전하세요.</p></section>
-      <section aria-labelledby="games-title"><div class="games-heading"><h2 id="games-title">플레이할 게임</h2><span>6 GAMES</span></div>
+      <section class="intro"><p class="eyebrow">우동게임제작소</p><h1>어떤 게임에<br class="mobile-break"> 도전할까요<span>?</span></h1><p class="intro-copy">숫자와 시간, 순간의 반응과 어휘. 원하는 게임을 선택해 최고 기록에 도전하세요.</p></section>
+      <section aria-labelledby="games-title"><div class="games-heading"><h2 id="games-title">플레이할 게임</h2><span>7 GAMES</span></div>
         <div class="games">
           <a class="game-card" id="make-ten-link" href="./make-ten/index.html" aria-label="Make Ten 게임 시작">
             <div class="preview preview-ten" aria-hidden="true"><div class="sample-board"><span class="selected">3</span><span class="selected">7</span><span>5</span><span>2</span><span>8</span><span>9</span><span>4</span><span>1</span><span>6</span><span>3</span><span>2</span><span>8</span><span>7</span><span>4</span><span>5</span><span>6</span><span>1</span><span>9</span><span>3</span><span>7</span><span>4</span><span>5</span><span>2</span><span>8</span><span>1</span></div><span class="ten-bubble">10</span></div>
@@ -139,6 +148,10 @@
             <div class="preview preview-multiple" aria-hidden="true"><span class="multiple-target">7의 배수</span><div class="balloon-cloud"><span class="balloon b-blue">28</span><span class="balloon b-pink">43</span><span class="balloon b-green">63</span><span class="balloon b-yellow">35</span><span class="balloon b-purple">82</span><span class="balloon b-coral">56</span><span class="balloon b-blue">19</span></div></div>
             <div class="card-body"><span class="category">수학 순발력</span><h3>배수 찾기</h3><p class="card-description">올바른 배수 풍선 5개를 터뜨리세요.<br>오답 없이 5라운드에 도전!</p><div class="card-bottom"><span class="game-detail">5라운드 · BEST TIME</span><span class="play-label">게임 시작</span></div></div>
           </a>
+          <a class="game-card word-card" id="word-chain-link" href="./word-chain/index.html" aria-label="끝말잇기 게임 시작">
+            <div class="preview preview-word" aria-hidden="true"><span class="word-preview-tile">자</span><span class="word-preview-tile">전</span><span class="word-preview-tile">거</span></div>
+            <div class="card-body"><span class="category">어휘 순발력</span><h3>끝말잇기</h3><p class="card-description">한방 단어 없이 5번 이어가세요.<br>나의 순수 소요 시간에 도전!</p><div class="card-bottom"><span class="game-detail">5라운드 · BEST TIME</span><span class="play-label">게임 시작</span></div></div>
+          </a>
         </div>
       </section>
     </main>
@@ -146,4 +159,5 @@
   </div>
 </body>
 </html>
+
 

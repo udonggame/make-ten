@@ -29,3 +29,5 @@ console.log('Built game selection, Make Ten, and 동서남북.');
 await mkdir(new URL('dist/addition/', root), { recursive: true });
 await writeFile(new URL('dist/addition/index.html', root), await read('src/addition/index.html'), 'utf8');
 console.log('Built Addition I.');
+
+await import('./build-word-chain.mjs');
