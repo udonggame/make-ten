@@ -1,5 +1,5 @@
-export const ROUNDS=5;
-export const VERSION='word-chain-v1-20260605';
+export const ROUNDS=10;
+export const VERSION='word-chain-v2-10-20260605';
 const HANGUL=/^[가-힣]{2,}$/u;
 export function linksFrom(c){
   if(!c||!/^[가-힣]$/u.test(c))return [];

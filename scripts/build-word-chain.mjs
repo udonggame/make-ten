@@ -6,7 +6,7 @@ await mkdir(output,{recursive:true});
 const args=[new URL('scripts/build-word-dictionary.py',root).pathname,'--output',new URL('words.json',output).pathname];
 if(process.env.WORDCHAIN_TEST_FIXTURE)args.push('--fixture',process.env.WORDCHAIN_TEST_FIXTURE);
 execFileSync('python3',args,{stdio:'inherit',timeout:20*60*1000});
-for(const filename of ['index.html','app.mjs','core.mjs','fail.webp','DICTIONARY.md']){
+for(const filename of ['index.html','app.mjs','core.mjs','input.mjs','fail.webp','DICTIONARY.md']){
   await copyFile(new URL('src/word-chain/'+filename,root),new URL(filename,output));
 }
 const raw=await readFile(new URL('words.json',output));

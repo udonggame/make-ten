@@ -1,0 +1,11 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {createAnswerInput} from '../src/word-chain/input.mjs';
+function harness(){
+  let locks=0,result=[],value='',next=1,jobs=new Map(),ready=true;
+  const api=createAnswerInput({lock:()=>{if(!ready)return null;ready=false;return {at:++locks};},commit:(ticket,word)=>result.push({ticket,word}),read:()=>value,schedule:(fn,ms)=>{const id=next++;jobs.set(id,{fn,ms});return id;},cancel:id=>jobs.delete(id)});
+  return {api,result,set:v=>value=v,locks:()=>locks,flush:()=>{for(const [id,{fn}] of [...jobs]){jobs.delete(id);fn();}},delay:()=>[...jobs.values()].map(j=>j.ms),nextTurn:()=>{ready=true;api.reset();}};
+}
+function key({key='Enter',code='Enter',isComposing=false,keyCode=13,repeat=false}={}){return {key,code,isComposing,keyCode,repeat,prevented:false,preventDefault(){this.prevented=true;}};}
+test('Korean composition: first Enter locks timer, final syllable commits after compositionend, no second Enter',()=>{const h=harness();h.api.compositionStart();h.set('사ㄱ');const e=key({isComposing:true,keyCode:229});h.api.keyDown(e);assert.equal(e.prevented,false);assert.equal(h.locks(),1);assert.deepEqual(h.delay(),[180]);h.set('사과');h.api.compositionEnd();assert.deepEqual(h.delay(),[0]);h.api.submit(key());h.flush();assert.deepEqual(h.result,[{ticket:{at:1},word:'사과'}]);});
+test('normal keyboard Enter, IME-end-before-keydown, duplicate native form submit, and auto-repeat',()=>{const h=harness();h.api.compositionStart();h.set('양말');h.api.compositionEnd();let e=key();h.api.keyDown(e);assert.equal(e.prevented,true);h.api.submit(key());h.api.keyDown(key({repeat:true}));h.flush();assert.equal(h.locks(),1);assert.equal(h.result[0].word,'양말');h.nextTurn();h.set('기차');h.api.keyDown(key({key:'Process',code:'Enter',keyCode:229}));assert.deepEqual(h.delay(),[180]);h.flush();assert.equal(h.result[1].word,'기차');});
+test('touch submit while composing, cancellation during restart, and non-Enter key',()=>{const h=harness();h.api.keyDown(key({key:'a',code:'KeyA'}));assert.equal(h.locks(),0);h.api.compositionStart();h.set('단');h.api.submit(key());assert.equal(h.locks(),1);h.set('단어');h.api.compositionEnd();h.flush();assert.equal(h.result[0].word,'단어');h.nextTurn();h.set('취소');h.api.keyDown(key());h.api.reset();h.flush();assert.equal(h.result.length,1);});

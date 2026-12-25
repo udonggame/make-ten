@@ -14,7 +14,7 @@ export function createWordHandler(storeFactory,dict,now=Date.now){
       }
       const origin=req.headers.get('origin');if(origin&&origin!==new URL(req.url).origin)return json({error:'허용되지 않은 요청입니다.'},403);
       if(!req.headers.get('content-type')?.includes('application/json'))return json({error:'JSON 형식이 필요합니다.'},415);
-      const raw=await req.text();if(raw.length>8192)return json({error:'요청이 너무 큽니다.'},413);
+      const raw=await req.text();if(raw.length>16384)return json({error:'요청이 너무 큽니다.'},413);
       let p;try{p=JSON.parse(raw);}catch{return json({error:'잘못된 요청입니다.'},400);}
       if(!p||typeof p!=='object'||Array.isArray(p))return json({error:'잘못된 요청입니다.'},400);
       if(p.action==='start'){
@@ -31,7 +31,7 @@ export function createWordHandler(storeFactory,dict,now=Date.now){
       if(p.action==='finish'){
         if(run.status==='verified'||run.status==='saved')return json({accepted:true,ms:run.ms});
         const ms=verify(dict,run.seed,p.steps),wall=now()-run.startedAt;
-        // Verify all 5 turns by replaying the server-issued seed. Exclude the
+        // Verify all 10 turns by replaying the server-issued seed. Exclude the
         // client's validation intervals; reject implausible clock discrepancies.
         if(ms===null||ms>wall+250||wall-ms>10000)return json({error:'단어 또는 시간 검증에 실패했습니다.'},400);
         const res=await store.setJSON(key,{...run,status:'verified',ms},{onlyIfMatch:e.etag});
@@ -39,7 +39,7 @@ export function createWordHandler(storeFactory,dict,now=Date.now){
         return json({accepted:true,ms});
       }
       if(p.action==='save'){
-        if(!['verified','saved'].includes(run.status))return json({error:'5회 완주 기록만 등록할 수 있습니다.'},400);
+        if(!['verified','saved'].includes(run.status))return json({error:'10회 완주 기록만 등록할 수 있습니다.'},400);
         const name=typeof p.name==='string'?p.name.normalize('NFKC').trim().replace(/\s+/g,' '):'';
         if(!name||[...name].length>16||/[\p{Cc}\p{Cf}]/u.test(name))return json({error:'닉네임을 1~16자로 입력하세요.'},400);
         for(let attempt=0;attempt<8;attempt++){
